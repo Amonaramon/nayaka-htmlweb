@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi XII-K Kesehatan 3 - Tema Lautan</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(180deg, #006994 0%, #0093E9 25%, #00b4d8 100%);
+  color: white;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Efek gelembung latar belakang */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  animation: float 15s infinite ease-in-out;
+  z-index: -1;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  25% { transform: translateY(-20px) translateX(10px); }
+  50% { transform: translateY(-40px) translateX(-10px); }
+  75% { transform: translateY(-20px) translateX(5px); }
+}
+
+.container {
+  background: rgba(255, 255, 255, 0.95);
+  color: #003554;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 20px;
+  max-width: 1200px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border: 3px solid #0077b6;
+  position: relative;
+  overflow: hidden;
+}
+
+.container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #2ec4b6, #0096c7, #0077b6);
+  border-radius: 20px 20px 0 0;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed #00b4d8;
+}
+
+.header h2 {
+  font-size: 2.2rem;
+  color: #00509E;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.header h2:before {
+  content: "🐋";
+  font-size: 2.5rem;
+}
+
+.header h2:after {
+  content: "🦀";
+  font-size: 2.5rem;
+}
+
+.header p {
+  color: #0077b6;
+  font-size: 1.1rem;
+  margin-top: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 20px 0;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th, td {
+  border: 1px solid #caf0f8;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: linear-gradient(135deg, #0077b6, #0096c7);
+  color: white;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+tr:nth-child(even) {
+  background-color: rgba(202, 240, 248, 0.3);
+}
+
+tr:hover {
+  background-color: rgba(0, 180, 216, 0.1);
+}
+
+select, input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid #90e0ef;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s;
+  background-color: white;
+}
+
+select:focus, input:focus {
+  outline: none;
+  border-color: #0077b6;
+  box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.date-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-container label {
+  font-weight: 600;
+  color: #00509E;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-container label:before {
+  content: "📅";
+}
+
+.button-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+button {
+  padding: 14px;
+  background: linear-gradient(135deg, #0077b6, #0096c7);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 10px rgba(0, 119, 182, 0.3);
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 119, 182, 0.4);
+  background: linear-gradient(135deg, #0096c7, #00b4d8);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button.simpan:before {
+  content: "💾";
+}
+
+button.excel:before {
+  content: "📥";
+}
+
+.chart-container {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 25px 0;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  border: 2px solid #caf0f8;
+  position: relative;
+}
+
+.chart-container h3 {
+  color: #00509E;
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #90e0ef;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-container h3:before {
+  font-size: 1.5rem;
+}
+
+#mingguan-container h3:before {
+  content: "📊";
+}
+
+#bulanan-container h3:before {
+  content: "📈";
+}
+
+#siswa-container h3:before {
+  content: "👤";
+}
+
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat-box {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  border-top: 5px solid;
+  transition: transform 0.3s;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+}
+
+.stat-box.hadir { border-color: #2ec4b6; }
+.stat-box.sakit { border-color: #ffd166; }
+.stat-box.izin { border-color: #ff9f1c; }
+.stat-box.alfa { border-color: #ef476f; }
+
+.stat-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 10px 0;
+}
+
+.stat-label {
+  font-size: 1rem;
+  color: #0077b6;
+  font-weight: 600;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px dashed #00b4d8;
+  color: #0077b6;
+  font-size: 0.9rem;
+}
+
+.footer:before {
+  content: "🐠🐡🦑🐙🦞🦀🐬🦭🐋";
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 10px;
+  letter-spacing: 8px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    margin: 10px;
+    padding: 15px;
+  }
+  
+  .controls {
+    grid-template-columns: 1fr;
+  }
+  
+  .button-group {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  table {
+    font-size: 12px;
+  }
+  
+  th, td {
+    padding: 8px 5px;
+  }
+}
+</style>
+</head>
+
+<body>
+<!-- Gelembung latar belakang -->
+<div id="bubbles"></div>
+
+<div class="container">
+  <div class="header">
+    <h2>Absensi XII-K</h2>
+    <p>Kesehatan 3 | Wali Kelas: Tri Sejati, S.Pd, M.Sc</p>
+  </div>
+  
+  <div class="controls">
+    <div class="date-container">
+      <label for="tanggal">Tanggal:</label>
+      <input type="date" id="tanggal">
+    </div>
+    
+    <div class="stats-container">
+      <div class="stat-box hadir">
+        <div class="stat-label">Hadir</div>
+        <div class="stat-value" id="hadir-count">0</div>
+        <div>🐬</div>
+      </div>
+      
+      <div class="stat-box sakit">
+        <div class="stat-label">Sakit</div>
+        <div class="stat-value" id="sakit-count">0</div>
+        <div>🦀</div>
+      </div>
+      
+      <div class="stat-box izin">
+        <div class="stat-label">Izin</div>
+        <div class="stat-value" id="izin-count">0</div>
+        <div>🐙</div>
+      </div>
+      
+      <div class="stat-box alfa">
+        <div class="stat-label">Alfa</div>
+        <div class="stat-value" id="alfa-count">0</div>
+        <div>🦑</div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="overflow-x: auto;">
+    <table id="table">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>NIS</th>
+          <th>Nama Siswa</th>
+          <th>Status Kehadiran</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  
+  <div class="button-group">
+    <button class="simpan" onclick="simpan()">Simpan Absensi</button>
+    <button class="excel" onclick="exportExcel()">Export ke Excel</button>
+  </div>
+  
+  <div class="chart-container" id="mingguan-container">
+    <h3>📊 Rekap Mingguan</h3>
+    <canvas id="mingguan"></canvas>
+  </div>
+  
+  <div class="chart-container" id="bulanan-container">
+    <h3>📈 Rekap Bulanan</h3>
+    <canvas id="bulanan"></canvas>
+  </div>
+  
+  <div class="chart-container" id="siswa-container">
+    <h3>👤 Grafik Per Siswa</h3>
+    <select id="pilihSiswa" onchange="grafikSiswa()"></select>
+    <canvas id="siswa"></canvas>
+  </div>
+  
+  <div class="footer">
+    Sistem Absensi Kelas XII-K Kesehatan 3 | Wali Kelas: Tri Sejati, S.Pd, M,Sc
+  </div>
+</div>
+
+<script>
+// Data siswa
+const siswa = [
+  ["15076","Aafraah Syifaa Rahmadani"],["15112","Adinda Rizky Wardana"],
+  ["15329","Afiqah Dwi Syabila"],["15117","Annisa Siti Nurfaizhah Dinda"],
+  ["15402","Ara Azmi Jamaica"],["15403","Ariqah Kynera Ryesha"],
+  ["15190","Aulia Nur Hidayat"],["15406","Aurel Syafa Birahmadani"],
+  ["15408","Ayla Resha"],["15083","Cindy Shalshabilla Hadi Putri"],
+  ["15412","Defani Haizah Anafah"],["15266","Ely Amelia Yanti"],
+  ["15086","Faiz Satya Alana Putra Susanto"],["15271","Gusti Fadhlan Haidar Alhasfani"],
+  ["15272","Hasrian Aulia Putri"],["15343","Huzna"],
+  ["15345","Karina Aulia Lestari"],["15128","Karissa Nuril Apriyanti"],
+  ["15275","Kayla Disty Nawira"],["15935","Marsyah Ridha Savina"],
+  ["15419","Meiriany Aura Sutianto"],["15202","Moza Nabila"],
+  ["15205","Muhammad Nur Arfan"],["15207","Muhammad Suriansyah"],
+  ["15097","Naila Athaya Rahima Putri"],["15354","Nayaka Nala Prandani"],
+  ["15099","Nazarotul Mufidah"],["15355","Nur Asmi Fadilah"],
+  ["15209","Nur Syafina Putri Azura"],["15210","Nur Syifa Al Husna"],
+  ["15283","Nurhidayah Isnaini"],["15140","Puspita Ariani"],
+  ["15214","Rezky Anggy Pratiwi"],["15933","Rihadatul Aisy Anindira P"],
+  ["15287","Syalsiah A"],["15289","Valincia Enata Abdahani"],
+  ["15108","Vara Febrina Saputri"]
+];
+
+// Set tanggal default ke hari ini
+document.getElementById('tanggal').valueAsDate = new Date();
+
+// Inisialisasi tabel
+const tbody = document.querySelector("tbody");
+const selectSiswa = document.getElementById("pilihSiswa");
+
+siswa.forEach((s, i) => {
+  tbody.innerHTML += `
+  <tr>
+    <td>${i+1}</td>
+    <td>${s[0]}</td>
+    <td>${s[1]}</td>
+    <td>
+      <select class="status-select">
+        <option value="Hadir">Hadir 🐬</option>
+        <option value="Sakit">Sakit 🦀</option>
+        <option value="Izin">Izin 🐙</option>
+        <option value="Alfa">Alfa 🦑</option>
+      </select>
+    </td>
+  </tr>`;
+  
+  selectSiswa.innerHTML += `<option value="${s[0]}">${s[1]}</option>`;
+});
+
+// Tambahkan gelembung latar belakang
+function createBubbles() {
+  const bubblesContainer = document.getElementById('bubbles');
+  const bubbleCount = 15;
+  
+  for (let i = 0; i < bubbleCount; i++) {
+    const bubble = document.createElement('div');
+    bubble.classList.add('bubble');
+    
+    // Ukuran acak
+    const size = Math.random() * 60 + 20;
+    bubble.style.width = `${size}px`;
+    bubble.style.height = `${size}px`;
+    
+    // Posisi acak
+    bubble.style.left = `${Math.random() * 100}vw`;
+    bubble.style.top = `${Math.random() * 100}vh`;
+    
+    // Animasi dengan delay acak
+    bubble.style.animationDelay = `${Math.random() * 10}s`;
+    
+    bubblesContainer.appendChild(bubble);
+  }
+}
+
+createBubbles();
+
+// Fungsi simpan absensi
+function simpan() {
+  let t = document.getElementById("tanggal").value;
+  if (!t) {
+    alert("Pilih tanggal terlebih dahulu!");
+    return;
+  }
+  
+  let data = JSON.parse(localStorage.getItem("absensi") || "{}");
+  data[t] = {};
+  
+  document.querySelectorAll("tbody tr").forEach(r => {
+    const nis = r.cells[1].innerText;
+    const status = r.querySelector(".status-select").value;
+    data[t][nis] = status;
+  });
+  
+  localStorage.setItem("absensi", JSON.stringify(data));
+  rekap();
+  updateStats();
+  
+  // Animasi konfirmasi
+  const button = document.querySelector('.simpan');
+  const originalText = button.innerHTML;
+  button.innerHTML = '✅ Tersimpan!';
+  button.style.background = 'linear-gradient(135deg, #2ec4b6, #4cc9f0)';
+  
+  setTimeout(() => {
+    button.innerHTML = originalText;
+    button.style.background = 'linear-gradient(135deg, #0077b6, #0096c7)';
+  }, 1500);
+}
+
+// Fungsi hitung statistik
+function hitung(filter) {
+  let d = JSON.parse(localStorage.getItem("absensi") || "{}");
+  let c = {Hadir:0, Sakit:0, Izin:0, Alfa:0};
+  
+  Object.keys(d).forEach(t => {
+    if (filter(t)) {
+      Object.values(d[t]).forEach(s => c[s]++);
+    }
+  });
+  
+  return c;
+}
+
+// Update statistik box
+function updateStats() {
+  let today = new Date().toISOString().split('T')[0];
+  let todayData = JSON.parse(localStorage.getItem("absensi") || "{}")[today];
+  
+  if (todayData) {
+    const counts = {Hadir:0, Sakit:0, Izin:0, Alfa:0};
+    Object.values(todayData).forEach(status => counts[status]++);
+    
+    document.getElementById('hadir-count').textContent = counts.Hadir;
+    document.getElementById('sakit-count').textContent = counts.Sakit;
+    document.getElementById('izin-count').textContent = counts.Izin;
+    document.getElementById('alfa-count').textContent = counts.Alfa;
+  } else {
+    document.getElementById('hadir-count').textContent = '0';
+    document.getElementById('sakit-count').textContent = '0';
+    document.getElementById('izin-count').textContent = '0';
+    document.getElementById('alfa-count').textContent = '0';
+  }
+}
+
+// Fungsi rekap
+function rekap() {
+  // Rekap mingguan
+  let m = hitung(t => {
+    const date = new Date(t);
+    const now = new Date();
+    const diffTime = now - date;
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+    return diffDays <= 7;
+  });
+  
+  mingguan.data.datasets[0].data = Object.values(m);
+  mingguan.update();
+  
+  // Rekap bulanan
+  let b = hitung(t => {
+    const date = new Date(t);
+    const now = new Date();
+    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+  });
+  
+  bulanan.data.datasets[0].data = Object.values(b);
+  bulanan.update();
+  
+  // Update stats box
+  updateStats();
+}
+
+// Inisialisasi chart mingguan
+let mingguan = new Chart(document.getElementById("mingguan"), {
+  type: "bar",
+  data: {
+    labels: ["Hadir 🐬", "Sakit 🦀", "Izin 🐙", "Alfa 🦑"],
+    datasets: [{
+      label: 'Jumlah',
+      data: [0, 0, 0, 0],
+      backgroundColor: ["#2ec4b6", "#ffd166", "#ff9f1c", "#ef476f"],
+      borderColor: ["#219a8c", "#e6b850", "#e6860c", "#d42a5a"],
+      borderWidth: 2,
+      borderRadius: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: false
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1
+        },
+        grid: {
+          color: 'rgba(0,0,0,0.05)'
+        }
+      },
+      x: {
+        grid: {
+          display: false
+        }
+      }
+    }
+  }
+});
+
+// Inisialisasi chart bulanan
+let bulanan = new Chart(document.getElementById("bulanan"), {
+  type: "bar",
+  data: {
+    labels: ["Hadir 🐬", "Sakit 🦀", "Izin 🐙", "Alfa 🦑"],
+    datasets: [{
+      label: 'Jumlah',
+      data: [0, 0, 0, 0],
+      backgroundColor: ["#2ec4b6", "#ffd166", "#ff9f1c", "#ef476f"],
+      borderColor: ["#219a8c", "#e6b850", "#e6860c", "#d42a5a"],
+      borderWidth: 2,
+      borderRadius: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: false
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1
+        },
+        grid: {
+          color: 'rgba(0,0,0,0.05)'
+        }
+      },
+      x: {
+        grid: {
+          display: false
+        }
+      }
+    }
+  }
+});
+
+// Inisialisasi chart per siswa
+let chartSiswa = new Chart(document.getElementById("siswa"), {
+  type: "doughnut",
+  data: {
+    labels: ["Hadir 🐬", "Sakit 🦀", "Izin 🐙", "Alfa 🦑"],
+    datasets: [{
+      data: [0, 0, 0, 0],
+      backgroundColor: ["#2ec4b6", "#ffd166", "#ff9f1c", "#ef476f"],
+      borderColor: ["#219a8c", "#e6b850", "#e6860c", "#d42a5a"],
+      borderWidth: 3,
+      hoverOffset: 15
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          padding: 20,
+          font: {
+            size: 12
+          }
+        }
+      }
+    }
+  }
+});
+
+// Fungsi grafik per siswa
+function grafikSiswa() {
+  let nis = selectSiswa.value;
+  let d = JSON.parse(localStorage.getItem("absensi") || "{}");
+  let c = {Hadir:0, Sakit:0, Izin:0, Alfa:0};
+  
+  Object.values(d).forEach(h => {
+    if (h[nis]) c[h[nis]]++;
+  });
+  
+  chartSiswa.data.datasets[0].data = Object.values(c);
+  chartSiswa.update();
+}
+
+// Fungsi export Excel
+function exportExcel() {
+  let wb = XLSX.utils.book_new();
+  let data = [["Tanggal", "NIS", "Nama", "Status"]];
+  
+  // Tambahkan mapping NIS ke nama
+  const siswaMap = {};
+  siswa.forEach(s => {
+    siswaMap[s[0]] = s[1];
+  });
+  
+  let d = JSON.parse(localStorage.getItem("absensi") || "{}");
+  Object.keys(d).forEach(t => {
+    Object.keys(d[t]).forEach(n => {
+      data.push([t, n, siswaMap[n] || "Nama tidak ditemukan", d[t][n]]);
+    });
+  });
+  
+  let ws = XLSX.utils.aoa_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, "Absensi");
+  XLSX.writeFile(wb, "Rekap_Absensi_XII-K_Kesehatan_3.xlsx");
+  
+  // Animasi tombol
+  const button = document.querySelector('.excel');
+  const originalText = button.innerHTML;
+  button.innerHTML = '📂 Mengekspor...';
+  
+  setTimeout(() => {
+    button.innerHTML = originalText;
+  }, 1000);
+}
+
+// Inisialisasi pertama kali
+rekap();
+
+// Update statistik saat halaman dimuat
+updateStats();
+</script>
+</body>
+</html>
